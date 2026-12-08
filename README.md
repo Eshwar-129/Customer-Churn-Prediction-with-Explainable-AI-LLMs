@@ -4,6 +4,7 @@ End-to-end customer retention intelligence system combining an SMOTE-balanced ML
 
 ## Live Deployment
 
+- **Frontend Dashboard (Streamlit Cloud)**: https://customer-churn-prediction-with-explainable-ai-llms-wzsfpucqkae.streamlit.app/
 - **Backend API (Render)**: https://customer-churn-prediction-with.onrender.com
 - **Interactive API Docs (Swagger UI)**: https://customer-churn-prediction-with.onrender.com/docs
 - **Health Check**: https://customer-churn-prediction-with.onrender.com/health
