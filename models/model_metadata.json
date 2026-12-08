@@ -1,0 +1,303 @@
+{
+  "dataset": {
+    "total_rows": 7043,
+    "train_rows_before_smote": 5634,
+    "train_rows_after_smote": 8278,
+    "test_rows": 1409,
+    "churn_rate": 0.2654,
+    "train_dist_before_smote": {
+      "no_churn": 4139,
+      "churn": 1495
+    },
+    "train_dist_after_smote": {
+      "no_churn": 4139,
+      "churn": 4139
+    }
+  },
+  "ensemble_weights": {
+    "xgb": 2.0,
+    "lgbm": 2.0,
+    "rf": 1.0
+  },
+  "ensemble_metrics": {
+    "roc_auc": 0.8381,
+    "pr_auc": 0.641,
+    "accuracy": 0.7814,
+    "precision": 0.5821,
+    "recall": 0.6257,
+    "f1": 0.6031,
+    "confusion_matrix": [
+      [
+        867,
+        168
+      ],
+      [
+        140,
+        234
+      ]
+    ]
+  },
+  "base_model_metrics": {
+    "xgb": {
+      "roc_auc": 0.8402,
+      "pr_auc": 0.6459,
+      "accuracy": 0.7757,
+      "precision": 0.5697,
+      "recall": 0.6337,
+      "f1": 0.6,
+      "confusion_matrix": [
+        [
+          856,
+          179
+        ],
+        [
+          137,
+          237
+        ]
+      ]
+    },
+    "lgbm": {
+      "roc_auc": 0.8326,
+      "pr_auc": 0.6298,
+      "accuracy": 0.785,
+      "precision": 0.5917,
+      "recall": 0.6123,
+      "f1": 0.6018,
+      "confusion_matrix": [
+        [
+          877,
+          158
+        ],
+        [
+          145,
+          229
+        ]
+      ]
+    },
+    "rf": {
+      "roc_auc": 0.8348,
+      "pr_auc": 0.6316,
+      "accuracy": 0.7672,
+      "precision": 0.5513,
+      "recall": 0.6604,
+      "f1": 0.601,
+      "confusion_matrix": [
+        [
+          834,
+          201
+        ],
+        [
+          127,
+          247
+        ]
+      ]
+    }
+  },
+  "global_shap_grouped": [
+    {
+      "feature": "Contract",
+      "importance": 0.11016
+    },
+    {
+      "feature": "tenure",
+      "importance": 0.08751
+    },
+    {
+      "feature": "InternetService",
+      "importance": 0.05968
+    },
+    {
+      "feature": "OnlineSecurity",
+      "importance": 0.05826
+    },
+    {
+      "feature": "TechSupport",
+      "importance": 0.04543
+    },
+    {
+      "feature": "PaymentMethod",
+      "importance": 0.04086
+    },
+    {
+      "feature": "PaperlessBilling",
+      "importance": 0.02757
+    },
+    {
+      "feature": "Dependents",
+      "importance": 0.02451
+    },
+    {
+      "feature": "DeviceProtection",
+      "importance": 0.02445
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance": 0.02174
+    },
+    {
+      "feature": "TotalCharges",
+      "importance": 0.0198
+    },
+    {
+      "feature": "MultipleLines",
+      "importance": 0.01855
+    },
+    {
+      "feature": "StreamingMovies",
+      "importance": 0.01698
+    },
+    {
+      "feature": "OnlineBackup",
+      "importance": 0.01653
+    },
+    {
+      "feature": "gender",
+      "importance": 0.01649
+    },
+    {
+      "feature": "StreamingTV",
+      "importance": 0.01448
+    },
+    {
+      "feature": "Partner",
+      "importance": 0.01134
+    },
+    {
+      "feature": "SeniorCitizen",
+      "importance": 0.00281
+    },
+    {
+      "feature": "PhoneService",
+      "importance": 0.00221
+    }
+  ],
+  "global_shap_encoded_top20": [
+    {
+      "feature": "tenure",
+      "importance": 0.08751
+    },
+    {
+      "feature": "Contract_Month-to-month",
+      "importance": 0.0842
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "importance": 0.05143
+    },
+    {
+      "feature": "OnlineSecurity_No",
+      "importance": 0.04935
+    },
+    {
+      "feature": "TechSupport_No",
+      "importance": 0.03772
+    },
+    {
+      "feature": "PaymentMethod_Electronic check",
+      "importance": 0.02496
+    },
+    {
+      "feature": "Contract_Two year",
+      "importance": 0.02218
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance": 0.02174
+    },
+    {
+      "feature": "TotalCharges",
+      "importance": 0.0198
+    },
+    {
+      "feature": "Dependents_No",
+      "importance": 0.01784
+    },
+    {
+      "feature": "PaperlessBilling_Yes",
+      "importance": 0.01712
+    },
+    {
+      "feature": "OnlineBackup_No",
+      "importance": 0.01421
+    },
+    {
+      "feature": "DeviceProtection_No",
+      "importance": 0.01383
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "importance": 0.01328
+    },
+    {
+      "feature": "MultipleLines_No",
+      "importance": 0.01217
+    },
+    {
+      "feature": "PaperlessBilling_No",
+      "importance": 0.01045
+    },
+    {
+      "feature": "gender_Female",
+      "importance": 0.01037
+    },
+    {
+      "feature": "DeviceProtection_Yes",
+      "importance": 0.01023
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "importance": 0.01016
+    },
+    {
+      "feature": "OnlineSecurity_Yes",
+      "importance": 0.00852
+    }
+  ],
+  "feature_names": [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "gender_Female",
+    "gender_Male",
+    "Partner_No",
+    "Partner_Yes",
+    "Dependents_No",
+    "Dependents_Yes",
+    "PhoneService_No",
+    "PhoneService_Yes",
+    "MultipleLines_No",
+    "MultipleLines_No phone service",
+    "MultipleLines_Yes",
+    "InternetService_DSL",
+    "InternetService_Fiber optic",
+    "InternetService_No",
+    "OnlineSecurity_No",
+    "OnlineSecurity_No internet service",
+    "OnlineSecurity_Yes",
+    "OnlineBackup_No",
+    "OnlineBackup_No internet service",
+    "OnlineBackup_Yes",
+    "DeviceProtection_No",
+    "DeviceProtection_No internet service",
+    "DeviceProtection_Yes",
+    "TechSupport_No",
+    "TechSupport_No internet service",
+    "TechSupport_Yes",
+    "StreamingTV_No",
+    "StreamingTV_No internet service",
+    "StreamingTV_Yes",
+    "StreamingMovies_No",
+    "StreamingMovies_No internet service",
+    "StreamingMovies_Yes",
+    "Contract_Month-to-month",
+    "Contract_One year",
+    "Contract_Two year",
+    "PaperlessBilling_No",
+    "PaperlessBilling_Yes",
+    "PaymentMethod_Bank transfer (automatic)",
+    "PaymentMethod_Credit card (automatic)",
+    "PaymentMethod_Electronic check",
+    "PaymentMethod_Mailed check"
+  ]
+}
