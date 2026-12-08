@@ -2,6 +2,17 @@
 
 End-to-end customer retention intelligence system combining an SMOTE-balanced ML ensemble (**XGBoost + LightGBM + Random Forest**), **SHAP & LIME** explainability, a **Generative LLM** retention strategy layer, a **FastAPI** backend, and an interactive **Streamlit** dashboard.
 
+## Live Deployment
+
+- **Backend API (Render)**: https://customer-churn-prediction-with.onrender.com
+- **Interactive API Docs (Swagger UI)**: https://customer-churn-prediction-with.onrender.com/docs
+- **Health Check**: https://customer-churn-prediction-with.onrender.com/health
+
+To connect the **Streamlit Cloud** frontend to the deployed backend, set this in Streamlit Cloud **App Settings → Secrets**:
+```toml
+FASTAPI_URL = "https://customer-churn-prediction-with.onrender.com"
+```
+
 ## Project Structure
 
 ```text

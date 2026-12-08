@@ -72,3 +72,9 @@ def test_api_predict_and_explain() -> None:
         assert len(exp["grouped_shap"]) == len(ALL_INPUT_FEATURES)
         assert len(exp["lime_explanations"]) == 6
         assert exp["retention_strategy"]["narrative"]
+
+        batch_resp = client.post("/predict_batch", json={"records": [SAMPLE_CUSTOMER]})
+        assert batch_resp.status_code == 200
+        batch = batch_resp.json()
+        assert len(batch) == 1
+        assert 0.0 <= batch[0]["churn_probability"] <= 1.0

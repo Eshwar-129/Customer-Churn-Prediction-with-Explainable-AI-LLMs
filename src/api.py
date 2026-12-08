@@ -13,8 +13,9 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from src.explain import ChurnExplainer
+from src.explain import ChurnExplainer, classify_risk
 from src.llm_service import LLMRetentionService
+from src.preprocess import clean_features
 
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/churn_ensemble_pipeline.pkl"))
 BACKGROUND_PATH = Path(os.getenv("BACKGROUND_PATH", "models/shap_background.joblib"))
@@ -178,6 +179,34 @@ def predict_churn(customer: CustomerFeatures) -> PredictionResponse:
         risk_level=result["risk_level"],
         model_probabilities=result["model_probabilities"],
     )
+
+
+class BatchPredictRequest(BaseModel):
+    records: List[Dict[str, Any]]
+
+
+class BatchPredictionItem(BaseModel):
+    churn_probability: float
+    churn_prediction: int
+    risk_level: str
+
+
+@app.post("/predict_batch", response_model=List[BatchPredictionItem])
+def predict_batch(payload: BatchPredictRequest) -> List[BatchPredictionItem]:
+    """Score a batch of raw customer records through the ensemble pipeline."""
+    if not payload.records:
+        return []
+    explainer = _require_explainer()
+    cleaned = clean_features(pd.DataFrame(payload.records))
+    probs = explainer.pipeline.predict_proba(cleaned)[:, 1]
+    return [
+        BatchPredictionItem(
+            churn_probability=round(float(p), 4),
+            churn_prediction=int(p >= 0.5),
+            risk_level=classify_risk(float(p)),
+        )
+        for p in probs
+    ]
 
 
 @app.post("/explain", response_model=ExplainResponse)

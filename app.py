@@ -23,7 +23,12 @@ def _get_default_api_url() -> str:
             return str(st.secrets["FASTAPI_URL"])
     except Exception:
         pass
-    return os.getenv("FASTAPI_URL", "http://localhost:8000")
+    env_url = os.getenv("FASTAPI_URL")
+    if env_url:
+        return env_url
+    if Path("/mount/src").exists():
+        return "https://customer-churn-prediction-with.onrender.com"
+    return "http://localhost:8000"
 
 
 DEFAULT_API_URL = _get_default_api_url()
@@ -125,7 +130,7 @@ def fetch_explain_via_api(
         f"{api_url.rstrip('/')}/explain",
         params={"include_lime": include_lime, "include_llm": include_llm, "top_k": top_k},
         json=payload,
-        timeout=60,
+        timeout=90,
     )
     resp.raise_for_status()
     return resp.json()
@@ -133,14 +138,13 @@ def fetch_explain_via_api(
 
 def fetch_metrics(api_url: str, use_local: bool) -> Dict[str, Any]:
     """Fetch global model evaluation metrics from API or local metadata file."""
-    if not use_local:
-        try:
-            resp = requests.get(f"{api_url.rstrip('/')}/metrics", timeout=5)
-            if resp.ok:
-                return resp.json()
-        except requests.RequestException:
-            pass
-    if METADATA_PATH.exists():
+    try:
+        resp = requests.get(f"{api_url.rstrip('/')}/metrics", timeout=45)
+        if resp.ok:
+            return resp.json()
+    except requests.RequestException:
+        pass
+    if use_local and METADATA_PATH.exists():
         return json.loads(METADATA_PATH.read_text(encoding="utf-8"))
     return {}
 
@@ -337,16 +341,23 @@ def main() -> None:
                     st.session_state["last_explanation"] = result
                 except requests.RequestException as exc:
                     if use_local and MODEL_PATH.exists() and BACKGROUND_PATH.exists():
-                        explainer, llm_service = load_local_services()
-                        exp_res = explainer.explain_instance(
-                            pd.DataFrame([customer_payload]),
-                            include_lime=include_lime,
-                            top_k=top_k,
-                        )
-                        if include_llm:
-                            exp_res["retention_strategy"] = llm_service.generate_strategy(exp_res)
-                        exp_res["_backend_mode"] = "Local In-Process Pipeline (FastAPI offline)"
-                        st.session_state["last_explanation"] = exp_res
+                        try:
+                            explainer, llm_service = load_local_services()
+                            exp_res = explainer.explain_instance(
+                                pd.DataFrame([customer_payload]),
+                                include_lime=include_lime,
+                                top_k=top_k,
+                            )
+                            if include_llm:
+                                exp_res["retention_strategy"] = llm_service.generate_strategy(exp_res)
+                            exp_res["_backend_mode"] = "Local In-Process Pipeline (FastAPI offline)"
+                            st.session_state["last_explanation"] = exp_res
+                        except Exception as local_exc:
+                            st.error(
+                                f"FastAPI backend at `{api_url}` is unreachable ({exc}), "
+                                f"and local fallback failed ({type(local_exc).__name__}: {local_exc}). "
+                                "Ensure your FastAPI URL is reachable and running."
+                            )
                     else:
                         st.error(
                             f"Could not connect to FastAPI backend at `{api_url}` ({exc}). "
@@ -490,18 +501,41 @@ def main() -> None:
             batch_df = pd.read_csv(DATA_PATH).sample(n=50, random_state=42)
 
         if batch_df is not None:
-            if not MODEL_PATH.exists():
-                st.error("Trained model pipeline not found at `models/churn_ensemble_pipeline.pkl`.")
-            else:
-                explainer, _ = load_local_services()
-                cleaned_batch = clean_features(batch_df)
-                probs = explainer.pipeline.predict_proba(cleaned_batch)[:, 1]
-                scored = batch_df.copy()
-                scored["churn_probability"] = (probs * 100).round(2)
-                scored["risk_level"] = [
-                    "Critical" if p >= 0.75 else ("High" if p >= 0.5 else ("Medium" if p >= 0.25 else "Low"))
-                    for p in probs
-                ]
+            scored = batch_df.copy()
+            probs = None
+            risk_levels = None
+            try:
+                records = batch_df.where(pd.notnull(batch_df), None).to_dict(orient="records")
+                resp = requests.post(
+                    f"{api_url.rstrip('/')}/predict_batch",
+                    json={"records": records},
+                    timeout=90,
+                )
+                resp.raise_for_status()
+                preds = resp.json()
+                probs = [p["churn_probability"] for p in preds]
+                risk_levels = [p["risk_level"] for p in preds]
+            except requests.RequestException as api_exc:
+                if use_local and MODEL_PATH.exists() and BACKGROUND_PATH.exists():
+                    try:
+                        explainer, _ = load_local_services()
+                        cleaned_batch = clean_features(batch_df)
+                        probs = explainer.pipeline.predict_proba(cleaned_batch)[:, 1].tolist()
+                        risk_levels = [
+                            "Critical" if p >= 0.75 else ("High" if p >= 0.5 else ("Medium" if p >= 0.25 else "Low"))
+                            for p in probs
+                        ]
+                    except Exception as local_exc:
+                        st.error(
+                            f"Batch API request failed ({api_exc}) and local scoring failed "
+                            f"({type(local_exc).__name__}: {local_exc})."
+                        )
+                else:
+                    st.error(f"Batch API request failed: {api_exc}")
+
+            if probs is not None and risk_levels is not None:
+                scored["churn_probability"] = [round(p * 100, 2) for p in probs]
+                scored["risk_level"] = risk_levels
                 scored = scored.sort_values("churn_probability", ascending=False)
                 st.dataframe(scored, use_container_width=True, hide_index=True)
                 st.download_button(
